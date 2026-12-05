@@ -218,13 +218,24 @@ export function igUsernameSourceUrl(username: string, kind: 'info' | 'posts' | '
 }
 
 /**
+ * 该 canonical id 是否为**用户当前快拍 tray**（`stories~{username}`）。
+ *
+ * 与精选集不同，tray 是 24h 时间窗口：上游每次只返回当前仍有效的条目，
+ * 次日再访问时上次的结果已消失。详情页据此跳过「快照命中即返回」，
+ * 改为拉新后与历史合并（见 `mergeStoryHistory`）。
+ */
+export function isIGStoryTrayId(id: string): boolean {
+  return id.startsWith(`stories${IG_ID_SEP}`)
+}
+
+/**
  * 该 canonical id 是否指向「列表型」请求（用户快拍 tray / 精选集）。
  *
  * 注意：highlight 的**单条 item** id 为 `highlight~{hlid}~{mediaId}`（三段），
  * 属内部缓存键而非列表请求，故要求恰好两段。
  */
 export function isIGListId(id: string): boolean {
-  if (id.startsWith(`stories${IG_ID_SEP}`))
+  if (isIGStoryTrayId(id))
     return true
   if (id.startsWith(`highlight${IG_ID_SEP}`))
     return id.split(IG_ID_SEP).length === 2

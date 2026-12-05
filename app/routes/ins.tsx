@@ -18,12 +18,13 @@ import { useIGScreenshotAction } from '~/hooks/use-ig-screenshot-action'
 import { usePersistSnapshot } from '~/hooks/use-persist-snapshot'
 import { useRecordVisit } from '~/hooks/use-record-visit'
 import { fetcher } from '~/lib/fetcher'
+import { mergeStoryHistory } from '~/lib/ig/mergeStoryHistory'
 import { buildMeta } from '~/lib/seo'
 import { snapshotKey } from '~/lib/snapshot'
 import { flushSnapshot } from '~/lib/snapshot-flush'
 import { loadIgSnapshot } from '~/lib/snapshot-restore'
 import { useAIConfig, useResolvedAIConfig } from '~/lib/stores/hooks'
-import { extractIGId, isIGStoryLikeId } from '~/lib/url-detect'
+import { extractIGId, isIGStoryLikeId, isIGStoryTrayId } from '~/lib/url-detect'
 
 export function meta() {
   return buildMeta({
@@ -64,9 +65,11 @@ async function getIGPost(
     translationGlossary?: string
   },
 ): Promise<IGPostData> {
-  // 本地优先：命中快照直接复用，避免重复请求
   const cached = await loadIgSnapshot(id)
-  if (cached)
+
+  // 快拍 tray 是 24h 时间窗口，命中旧快照直接返回会永远停在首次结果。
+  // 这里跳过短路，拉新后与历史合并（当前 + 历史都能看到），并交回 usePersistSnapshot 落盘。
+  if (cached && !isIGStoryTrayId(id))
     return cached
 
   const body = aiConfig?.enableAITranslation && aiConfig.apiKey && aiConfig.model
@@ -81,7 +84,10 @@ async function getIGPost(
     : {}
 
   const { data } = await fetcher.post<IGPostData>(`/api/ig/get/${id}`, body)
-  return data
+
+  return cached
+    ? mergeStoryHistory(data, cached)
+    : data
 }
 
 export default function IGPostPage() {
