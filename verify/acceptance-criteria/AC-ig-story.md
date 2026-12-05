@@ -147,7 +147,25 @@
 
 ---
 
-## 总计：8 条 AC
+## AC-IG-STORY-009：快拍 tray 拉新合并历史（不拿旧快照短路）
+
+- **背景缺陷**：`/ins/:id` 的 `getIGPost` 对任何 IG id 都先 `loadIgSnapshot(id)`，命中即返回。
+  tray（`stories~{username}`）是 24h 时间窗口，次日再访问时上次结果直接命中旧快照 →
+  永远看不到新快拍，完全无法更新。
+- **验证对象**：`app/lib/ig/mergeStoryHistory.ts`（纯函数）+ `app/lib/url-detect.ts` 的
+  `isIGStoryTrayId()` + `app/routes/ins.tsx` 的 `getIGPost` 分支
+- **Pass 条件**：
+  - `isIGStoryTrayId`：只认 `stories~{username}`；`highlight~` / `story~` 返回 false
+    （`isIGListId` 判定不变，highlight 与单条 story 行为不变）
+  - `mergeStoryHistory(fresh, history)`：当前条目按上游顺序置顶，历史中未被当前覆盖的
+    条目按原顺序追加；当前条目缺 `captionTranslation` 时沿用历史译文，已有的新译文优先
+  - tray 请求跳过「快照命中即返回」，拉新后合并历史；非 tray（post / reel / 单条 story /
+    精选集）仍走原有本地优先短路
+- **验证方法**：行为断言（纯函数）
+
+---
+
+## 总计：9 条 AC
 
 | AC              | 分类        | 依赖 INS_COOKIES | 依赖 AI | 依赖 server |
 | --------------- | ----------- | ---------------- | ------- | ----------- |
@@ -159,3 +177,4 @@
 | AC-IG-STORY-006 | 渲染/纯函数 | 否               | 否      | 否          |
 | AC-IG-STORY-007 | 纯函数/离线 | 否               | 否      | 否          |
 | AC-IG-STORY-008 | 渲染/离线   | 否               | 否      | 否          |
+| AC-IG-STORY-009 | 纯函数/离线 | 否               | 否      | 否          |
