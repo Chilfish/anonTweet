@@ -248,6 +248,20 @@ Story（`/stories/{username}/{id}/`）与 Highlight 的识别、抓取早已可�
 > 目前是 no-op（写法与既有 `ui/drawer.tsx` 一致，那里同样待生效）。补 `viewport-fit=cover` 是**全站布局**
 > 变更（内容会顶到刘海区，需逐页确认 padding），要真机验收，不适合顺手改 —— 待有设备时单独处理。
 
+## Story tray：拉新合并历史（2026-12-05）
+
+tray（`stories~{username}`）是 24h 时间窗口，上游每次只返回当前仍有效的条目。此前 `/ins/:id` 的
+`getIGPost` 对所有 IG id 先 `loadIgSnapshot(id)`，命中即返回，tray 因此永远停在首次结果 ——
+次日再访问看不到新快拍。
+
+- **只对 tray 特殊处理**：`isIGStoryTrayId()`（`url-detect.ts`）跳过「快照命中即返回」，
+  拉新后交由 `mergeStoryHistory()`（`app/lib/ig/mergeStoryHistory.ts`，纯函数）与历史合并：
+  当前条目按上游顺序置顶，历史中未被覆盖的条目按原顺序追加；`story~{username}~{mediaId}`
+  作唯一主键去重，当前条目缺 `captionTranslation` 时沿用历史译文。
+- 合并结果经现有 `usePersistSnapshot` 落回快照，历史得以逐次累积；post / reel / 单条 story /
+  精选集仍走原有本地优先短路，行为不变。
+- **验收**：AC-IG-STORY-009（`test/unit/ig-story-history.spec.ts`）。
+
 ## 个人主页（2026-11-18，未上线 / 入口隐藏）
 
 > ⚠️ **状态：不发布**。实测通过主页接口拉取时，Instagram 容易把该 `INS_COOKIES` 会话判定为
