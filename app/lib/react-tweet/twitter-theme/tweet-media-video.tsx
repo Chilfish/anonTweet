@@ -20,7 +20,7 @@ function formatDuration(ms: number) {
 }
 
 export function TweetMediaVideo({ media }: Props) {
-  const videoButtonClasses = 'absolute flex w-12 h-12 items-center justify-center bg-[#1d9bf0] hover:bg-[#1a8cd8] focus-visible:bg-[#1a8cd8] transition-colors duration-200 border-4 border-white rounded-full cursor-pointer'
+  const videoButtonClasses = 'absolute flex size-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-lg transition-colors duration-200 hover:bg-black/50 focus-visible:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:bg-black/60 cursor-pointer'
   const imageClasses = 'absolute inset-0 m-0 object-cover object-center w-full h-full'
 
   const duration = media.video_info.duration
@@ -44,12 +44,10 @@ export function TweetMediaVideo({ media }: Props) {
       >
         <svg
           viewBox="0 0 24 24"
-          className="ml-[3px] w-[calc(50%+4px)] h-[calc(50%+4px)] max-w-full text-white fill-current select-none"
+          className="size-6 fill-current select-none"
           aria-hidden="true"
         >
-          <g>
-            <path d="M21 12L4 2v20l17-10z"></path>
-          </g>
+          <path d="M6 17.93V6.07a2 2 0 0 1 3.05-1.7l9.67 5.92a2 2 0 0 1 0 3.42l-9.67 5.92A2 2 0 0 1 6 17.93"></path>
         </svg>
       </button>
 
