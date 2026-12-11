@@ -1,3 +1,4 @@
+import type { Message } from '@chilfish/ins-sdk'
 import type { IGPost } from '~/types'
 import { generateText } from 'ai'
 /**
@@ -15,6 +16,9 @@ import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { IGMediaGrid } from '~/components/ins/IGMediaGrid'
+import { InstagramPostCard } from '~/components/ins/InstagramPostCard'
+import { PlainIGPost } from '~/components/ins/PlainIGPost'
+import { normalizeIGPost } from '~/lib/ig/normalizeIGPost'
 import { translateIGCaption } from '~/lib/translateIGCaption'
 import { extractIGId, formatIGTime } from '~/lib/utils'
 import { loadFixture } from '../helpers/load-fixture'
@@ -147,5 +151,42 @@ describe('AC-IG Instagram offline acceptance', () => {
     const emptyPost: IGPost = { ...post, description: '' }
     expect(await translateIGCaption({ post: emptyPost, modelInstance: {} as never })).toBe('')
     expect(emptyPost.description).toBe('')
+  })
+
+  it('AC-IG-012: collaborative post shows every author in an avatar group, header and caption', () => {
+    const post = loadFixture<IGPost>('ig-posts/post-with-coauthor.json')
+
+    for (const html of [
+      renderToString(createElement(PlainIGPost, { post })),
+      renderToString(createElement(InstagramPostCard, { post })),
+    ]) {
+      expect(html).toContain('仲町あられ 和 峰月律')
+      expect(html).toContain('@arale_yumemita 和 @ritsu_mgmg')
+      // 两个头像叠放（Base UI Avatar 的图片/回退在客户端渲染，SSR 只断言结构）
+      expect(html).toContain('-space-x-2')
+      expect(html).toContain('data-username="arale_yumemita"')
+      expect(html).toContain('data-username="ritsu_mgmg"')
+    }
+
+    // 无共创者时不出现「和」连接、不叠放头像，保持原单人展示
+    const solo = loadFixture<IGPost>('ig-posts/post-with-media.json')
+    const soloHtml = renderToString(createElement(PlainIGPost, { post: solo }))
+    expect(soloHtml).not.toContain(' 和 ')
+    expect(soloHtml).not.toContain('-space-x-2')
+    expect(soloHtml).toContain('@meeeei.gt')
+  })
+
+  it('AC-IG-012: normalization forwards the coauthor avatar from the SDK message stream', () => {
+    const post = normalizeIGPost(
+      loadFixture<Message[]>('ig-posts/post-with-coauthor-messages.json'),
+    )
+
+    expect(post?.coauthors).toEqual([
+      {
+        username: 'ritsu_mgmg',
+        fullname: '峰月律',
+        avatar_url: 'https://scontent.cdninstagram.com/v/t51.82787-19/coauthor-ritsu.jpg',
+      },
+    ])
   })
 })

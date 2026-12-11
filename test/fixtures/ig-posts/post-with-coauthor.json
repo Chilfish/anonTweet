@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "source": "https://www.instagram.com/p/DgzP-gekQuR/ (normalized IGPost, recorded 2026-12-11)",
+    "exportedAt": "2026-12-11T00:00:00.000Z",
+    "label": "IG post (type: post, collaborative post with one coauthor)",
+    "schema": "IGPost"
+  },
+  "data": {
+    "id": "DgzP-gekQuR",
+    "post_id": "4049650756113992593",
+    "url": "https://www.instagram.com/p/DgzP-gekQuR/",
+    "username": "arale_yumemita",
+    "fullname": "仲町あられ",
+    "description": "🍁🍂🐻‍🦊",
+    "likes": 4395,
+    "type": "post",
+    "media": [
+      {
+        "num": 1,
+        "media_id": "4049508263686910534",
+        "shortcode": "Dgyvk-EETJG",
+        "display_url": "https://scontent.cdninstagram.com/v/t51.82787-15/coauthor-1.jpg",
+        "video_url": null,
+        "width": 3071,
+        "height": 4096,
+        "width_original": 3071,
+        "height_original": 4096,
+        "type": "photo",
+        "tagged_users": [
+          {
+            "id": "76727580985",
+            "username": "ritsu_mgmg",
+            "full_name": "峰月律"
+          }
+        ]
+      }
+    ],
+    "created_at": "2026-12-11T08:00:01.000Z",
+    "avatar_url": "https://scontent.cdninstagram.com/v/t51.82787-19/coauthor-avatar.jpg",
+    "verified": false,
+    "coauthors": [
+      {
+        "username": "ritsu_mgmg",
+        "fullname": "峰月律",
+        "avatar_url": "https://scontent.cdninstagram.com/v/t51.82787-19/coauthor-ritsu.jpg"
+      }
+    ],
+    "captionTranslation": "🍁🍂🐻‍🦊"
+  }
+}

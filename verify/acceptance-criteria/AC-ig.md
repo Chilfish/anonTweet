@@ -1,6 +1,6 @@
 # Instagram 集成验收标准
 
-> 版本：1.6 | 日期：2026-11-19（v1.6：新增 AC-IG-011 IG caption 一律翻译；v1.5：新增 AC-IG-010 单图占位比例；v1.4：AC-IG-003 单条 story id 改为 canonical `story~{user}~{media}`，
+> 版本：1.7 | 日期：2026-12-11（v1.7：新增 AC-IG-012 共创帖子双作者展示；v1.6：新增 AC-IG-011 IG caption 一律翻译；v1.5：新增 AC-IG-010 单图占位比例；v1.4：AC-IG-003 单条 story id 改为 canonical `story~{user}~{media}`，
 > 列表型 tray/精选集见 [AC-ig-story.md](AC-ig-story.md)；v1.3：Story 接入 AC 单列；v1.2：F8 去 fixture 自证）
 > 对应 Postmortem：007 (Instagram Integration)
 > 关联 Verifier：`test/acceptance/ac-ig.spec.ts`（离线）/ `test/integration/api.ig.spec.ts`（集成）
@@ -158,7 +158,27 @@
 
 ---
 
-## 总计：11 条 AC
+## AC-IG-012：共创帖子展示全部作者（头像 + 名称）
+
+- **输入**：`test/fixtures/ig-posts/post-with-coauthor-messages.json`（SDK `Message[]`，coauthor 带
+  `profile_pic_url`）· `post-with-coauthor.json`（真实共创帖 `DgzP-gekQuR` 的标准化快照）；
+  反证 `post-with-media.json`（`coauthors: []`）
+- **验证对象**：`normalizeIGPost()` + `IGCardHeader` / `IGCaption`（经 `PlainIGPost` 与
+  `InstagramPostCard` 渲染）
+- **背景**：`@chilfish/ins-sdk@0.3.2` 起 `coauthors` 保留 `profile_pic_url`。此前 SDK 丢掉头像、
+  卡片头部也只渲染主作者头像与名称，共创帖的第二作者在页面与截图里完全缺失
+- **Pass 条件**：
+  - 标准化：`coauthors[].profile_pic_url` → `avatar_url`，`full_name` → `fullname`
+  - `PlainIGPost` 与 `InstagramPostCard` 的头像组各渲染主作者 + 共创者（`-space-x-2` 叠放，
+    `data-username` 分别为主作者与共创者）
+  - 两者头部均渲染 `仲町あられ 和 峰月律`（fullname 优先，缺省回退 username）；
+    caption 前缀均为 `@arale_yumemita 和 @ritsu_mgmg`
+  - 无 `coauthors` 时不出现「 和 」连接、不叠放头像，单人展示行为不变
+- **验证方法**：行为断言（真实标准化 + `renderToString` 渲染）
+
+---
+
+## 总计：12 条 AC
 
 | AC        | 分类        | 依赖 INS_COOKIES   | 依赖 AI       | 依赖 server |
 | --------- | ----------- | ------------------ | ------------- | ----------- |
@@ -173,3 +193,4 @@
 | AC-IG-009 | 集成        | 否（需无 cookies） | 否            | 是          |
 | AC-IG-010 | 渲染/离线   | 否                 | 否            | 否          |
 | AC-IG-011 | 纯函数/离线 | 否                 | 否（打桩）    | 否          |
+| AC-IG-012 | 渲染/离线   | 否                 | 否            | 否          |
