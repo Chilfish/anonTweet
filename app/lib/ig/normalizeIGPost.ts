@@ -1,4 +1,4 @@
-import type { DirectoryMsg, Message, ParsedMedia, ParsedPost, UrlMsg } from '@chilfish/gallery-dl-instagram'
+import type { DirectoryMsg, Message, ParsedMedia, ParsedPost, UrlMsg } from '@chilfish/ins-sdk'
 import type { IGAudio, IGMedia, IGPost, IGStoryLink } from '~/types'
 
 const IG_ROOT = 'https://www.instagram.com'
@@ -9,7 +9,6 @@ type DirectoryMeta = ParsedPost & {
   post_date?: string
   user?: { profile_pic_url?: string, is_verified?: boolean }
   location_slug?: string
-  coauthors?: { username: string, full_name?: string }[]
 }
 
 /** 仅含音频的 url 消息（`_files` 里的 BGM 条目）不应当作媒体。 */
@@ -123,6 +122,7 @@ function buildSinglePost(meta: DirectoryMeta, mediaMeta: ParsedMedia[]): IGPost 
     coauthors: meta.coauthors?.map(c => ({
       username: c.username,
       fullname: c.full_name ?? c.username,
+      avatar_url: c.profile_pic_url,
     })),
     expires: meta.expires,
     highlight_title: meta.highlight_title,

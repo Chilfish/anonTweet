@@ -1,6 +1,6 @@
-import type { Message } from '@chilfish/gallery-dl-instagram'
+import type { Message } from '@chilfish/ins-sdk'
 import type { IGPost, IGProfile } from '~/types'
-import { createSDK } from '@chilfish/gallery-dl-instagram/node'
+import { createSDK } from '@chilfish/ins-sdk/node'
 import { env } from '~/lib/env.server'
 import { normalizeIGFeed } from '~/lib/ig/normalizeIGPost'
 import { normalizeIGProfile } from '~/lib/ig/normalizeIGProfile'

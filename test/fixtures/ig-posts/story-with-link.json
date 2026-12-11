@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "source": "synthetic — derived from @chilfish/gallery-dl-instagram Message/ParsedPost/ParsedMedia contract",
+    "source": "synthetic — derived from @chilfish/ins-sdk Message/ParsedPost/ParsedMedia contract",
     "exportedAt": "2026-09-12T00:00:00.000Z",
     "label": "IG story (type: story, single media, with link sticker)",
     "schema": "Message[]"

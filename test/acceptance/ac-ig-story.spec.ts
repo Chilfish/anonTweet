@@ -1,4 +1,4 @@
-import type { Message } from '@chilfish/gallery-dl-instagram'
+import type { Message } from '@chilfish/ins-sdk'
 import type { IGPost } from '~/types'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'

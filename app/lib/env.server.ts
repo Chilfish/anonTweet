@@ -37,7 +37,7 @@ const serverEnvSchema = z.object({
   // Optional: without keys it may still work, but will face stricter upstream rate limits.
   TWEET_KEYS: z.string().optional().default(''),
 
-  // Instagram — cookies for gallery-dl-instagram SDK
+  // Instagram — cookies for @chilfish/ins-sdk
   INS_COOKIES: optionalEnv(z.string().optional()),
 
   DATABASE_URL: optionalEnv(z.url().optional()),

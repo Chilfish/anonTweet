@@ -1,4 +1,4 @@
-import type { DirectoryMsg, Message } from '@chilfish/gallery-dl-instagram'
+import type { DirectoryMsg, Message } from '@chilfish/ins-sdk'
 import type { IGProfile } from '~/types'
 
 /** SDK `/{username}/info/` directory 的字段（解析后已归一为数字 / 布尔）。 */

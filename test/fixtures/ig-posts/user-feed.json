@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "source": "synthetic — derived from @chilfish/gallery-dl-instagram /{username}/posts/ Message stream contract",
+    "source": "synthetic — derived from @chilfish/ins-sdk /{username}/posts/ Message stream contract",
     "exportedAt": "2026-11-18T00:00:00.000Z",
     "label": "IG user feed (2 posts: photo carousel + reel)",
     "schema": "Message[]"

@@ -85,7 +85,7 @@ export interface IGPost {
   /** 位置名称（如有） */
   location_name?: string
   /** 合作者列表 */
-  coauthors?: { username: string, fullname: string }[]
+  coauthors?: { username: string, fullname: string, avatar_url?: string }[]
   /** 是否认证用户 */
   verified?: boolean
   /** 帖子附带的音频/音乐（Reel 等） */

@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "source": "synthetic — derived from @chilfish/gallery-dl-instagram Message/ParsedPost/ParsedMedia contract",
+    "source": "synthetic — derived from @chilfish/ins-sdk Message/ParsedPost/ParsedMedia contract",
     "exportedAt": "2026-09-12T00:00:00.000Z",
     "label": "IG highlight (type: highlight, with title, video media, no expiry)",
     "schema": "Message[]"

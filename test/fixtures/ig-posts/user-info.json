@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "source": "synthetic — derived from @chilfish/gallery-dl-instagram /{username}/info/ DirectoryMsg contract",
+    "source": "synthetic — derived from @chilfish/ins-sdk /{username}/info/ DirectoryMsg contract",
     "exportedAt": "2026-11-18T00:00:00.000Z",
     "label": "IG profile info (type: post directory, user metadata only)",
     "schema": "Message[]"
