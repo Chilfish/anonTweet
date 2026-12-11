@@ -114,7 +114,7 @@ interface TweetPage {
 | `avatar_url` | string? | 作者头像 |
 | `created_at` | string? | ISO 时间 |
 | `location_name` | string? | 位置 |
-| `coauthors` | object[]? | 合作者 |
+| `coauthors` | object[]? | 共创者：`{ username, fullname, avatar_url? }` |
 | `verified` | boolean? | 作者认证 |
 | `audio` | IGAudio? | 音乐 / 音频信息 |
 | `expires` | string? | 快拍过期时间 |

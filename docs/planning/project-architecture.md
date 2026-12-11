@@ -49,7 +49,7 @@ Instagram 帖子数据获取、翻译与缓存管理。于 2026-05 完成 5 阶�
   - **逻辑**: 三层缓存策略获取 IG 帖子。
     1. `localCache` (Memory/FS) → 命中直接返回
     2. DB (`ig_post` 表) → 命中则回填 localCache
-    3. SDK (`@chilfish/gallery-dl-instagram`) → `createSDK(cookies).extract(url)` → normalize → 写回 DB + localCache
+    3. SDK (`@chilfish/ins-sdk`) → `createSDK(cookies).extract(url)` → normalize → 写回 DB + localCache
   - **normalizeIGPost()**: 将 SDK 输出的 `ParsedPost` 转换为 `IGPost` 类型（统一字段名、提取 media/audio/tags）。
   - **返回**: `IGPost` + 缓存元数据。
 
@@ -113,7 +113,7 @@ Instagram 帖子数据获取、翻译与缓存管理。于 2026-05 完成 5 阶�
    - **🆕 `ig_post` 表**: Instagram 帖子 JSON 缓存（`id`, `json_content`, `caption_translation`, `created_at`）。
 4. **Level 4: Upstream API (Source of Truth)**
    - Twitter: 基于 `@chilfish/tweet` 的逆向工程接口，通过包内 `RettiwtPool` 进行多 Key 调度。
-   - Instagram: 基于 `@chilfish/gallery-dl-instagram` SDK。
+   - Instagram: 基于 `@chilfish/ins-sdk` SDK。
 5. **Level 5: AI Engine (Transformation)**
    - Twitter: 实体占位符 (Entity Placeholders) 保护 URL/mention/hashtag。
    - Instagram: 纯文本翻译，caption 一律翻译（不做中文跳过检测）。

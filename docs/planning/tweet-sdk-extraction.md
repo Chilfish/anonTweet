@@ -72,7 +72,7 @@ viewer 独有的 49 个文件里，值得吸收的是 `helper/{parseTweet,entity
 
 ## 3. 目标产物
 
-单仓单包、多入口，工程形态对齐 `@chilfish/gallery-dl-instagram`：
+单仓单包、多入口，工程形态对齐 `@chilfish/ins-sdk`：
 
 ```
 @chilfish/tweet

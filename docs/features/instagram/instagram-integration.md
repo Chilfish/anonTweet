@@ -5,7 +5,7 @@
 
 ## 总览
 
-将 `@chilfish/gallery-dl-instagram` SDK 集成到 Anon Tweet 中，实现类似 Twitter 推文的完整管线：输入 IG 链接 → 提取元数据 → AI 翻译 → 渲染（支持多图轮播）→ 截图/下载。
+将 `@chilfish/ins-sdk` SDK 集成到 Anon Tweet 中，实现类似 Twitter 推文的完整管线：输入 IG 链接 → 提取元数据 → AI 翻译 → 渲染（支持多图轮播）→ 截图/下载。
 
 ## 实施计划
 
@@ -261,6 +261,21 @@ tray（`stories~{username}`）是 24h 时间窗口，上游每次只返回当前
 - 合并结果经现有 `usePersistSnapshot` 落回快照，历史得以逐次累积；post / reel / 单条 story /
   精选集仍走原有本地优先短路，行为不变。
 - **验收**：AC-IG-STORY-009（`test/unit/ig-story-history.spec.ts`）。
+
+## 共创帖子展示全部作者（2026-12-11）
+
+共创（collab）帖的 `coauthors` 一直有 metadata，但 `@chilfish/gallery-dl-instagram@0.3.1` 只保留
+id / username / full_name，头像被上游丢弃；卡片头部与 caption 又只取 `post.username`，因此实测
+`/p/DgzP-gekQuR/` 只显示「仲町あられ / @arale_yumemita」，第二作者完全缺失。
+
+- **依赖迁移**：`@chilfish/ins-sdk@0.3.2`（上游包改名，`0.3.2` 起 `coauthors` 保留
+  `full_name` 与 `profile_pic_url`，REST / GraphQL 两条解析路径一致）。
+  `normalizeIGPost()` 把 `profile_pic_url` 映射为 `IGPost.coauthors[].avatar_url`。
+- **头部（`IGCardHeader`）**：头像改为叠放的 AvatarGroup（主作者 + 共创者，`-space-x-2`，
+  描边跟随卡片背景）；显示名按「主作者 和 共创者…」拼接，沿用 fullname 优先、缺省回退 username。
+- **Caption（`IGCaption`）**：用户名前缀渲染为 `@主作者 和 @共创者…`，与 IG 原生一致。
+- 两套卡片（`InstagramPostCard` 浏览态 / `PlainIGPost` 截图态）同时接入；story 无共创概念，不受影响。
+- **验收**：AC-IG-012（消息流 fixture 断言头像映射 + `renderToString` 断言头像组/名称/caption）。
 
 ## 个人主页（2026-11-18，未上线 / 入口隐藏）
 

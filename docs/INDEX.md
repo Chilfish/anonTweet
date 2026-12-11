@@ -9,7 +9,7 @@
 Anon Tweet — 匿名浏览 Twitter/X 推文与 Instagram 帖子的全栈应用，AI 翻译（Google Gemini / DeepSeek 双提供商）+ 卡片导出（截图 + Markdown）。
 
 - **框架**：React Router v8（SSR + CSR Hybrid）｜ **运行时**：Bun 1.3
-- **数据源**：Twitter/X Private API（`@chilfish/tweet`，Phase 1 已完成）+ Instagram（`@chilfish/gallery-dl-instagram`）
+- **数据源**：Twitter/X Private API（`@chilfish/tweet`，Phase 1 已完成）+ Instagram（`@chilfish/ins-sdk`）
 - **AI**：Google Gemini + DeepSeek + OpenRouter（AI Vision，Vercel AI SDK）
 - **状态**：Zustand v5（client）/ SWR（server）｜ **持久化**：PostgreSQL（Neon Serverless）+ Drizzle ORM
 - **验证**：`verify/` 验证套件（Vitest 三层架构）+ AC 验收标准 + Postmortem 雷区
