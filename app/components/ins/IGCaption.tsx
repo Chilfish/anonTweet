@@ -7,6 +7,8 @@ import { IGTranslateDialog } from './IGTranslateDialog'
 
 interface IGCaptionProps {
   username: string
+  /** 共创者列表 — 与主作者并列展示 */
+  coauthors?: { username: string }[]
   text: string
   translatedText?: string
   className?: string
@@ -28,6 +30,7 @@ interface IGCaptionProps {
  */
 export function IGCaption({
   username,
+  coauthors,
   text,
   translatedText,
   className,
@@ -49,8 +52,12 @@ export function IGCaption({
       <div className="whitespace-pre-wrap wrap-break-words text-foreground">
         <div>
           <span className="font-semibold mr-1.5">
-            @
-            {username}
+            {[
+              username,
+              ...(coauthors ?? []).map(c => c.username),
+            ]
+              .map(name => `@${name}`)
+              .join(' 和 ')}
           </span>
 
           {/* 唯一翻译按钮 — 截图时隐藏 */}

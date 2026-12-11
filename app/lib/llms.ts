@@ -1193,6 +1193,7 @@ export function buildOpenApiDoc(baseUrl: string): Record<string, unknown> {
                 properties: {
                   username: { type: 'string' },
                   fullname: { type: 'string' },
+                  avatar_url: { type: 'string', format: 'uri' },
                 },
               },
             },

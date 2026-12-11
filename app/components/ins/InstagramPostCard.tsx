@@ -54,6 +54,8 @@ export const InstagramPostCard = forwardRef<HTMLElement, InstagramPostCardProps>
             fullname={post.fullname}
             avatarUrl={post.avatar_url}
             verified={post.verified}
+            coauthors={post.coauthors}
+            avatarRingClassName="ring-card"
           />
         </div>
 
@@ -79,6 +81,7 @@ export const InstagramPostCard = forwardRef<HTMLElement, InstagramPostCardProps>
         {post.description && (
           <IGCaption
             username={post.username}
+            coauthors={post.coauthors}
             text={post.description}
             translatedText={captionTranslated}
             translationMode={translationMode}

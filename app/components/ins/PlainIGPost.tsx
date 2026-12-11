@@ -29,6 +29,7 @@ export function PlainIGPost({ post, className }: PlainIGPostProps) {
           fullname={post.fullname}
           avatarUrl={post.avatar_url}
           verified={post.verified}
+          coauthors={post.coauthors}
         />
       </div>
 
@@ -49,6 +50,7 @@ export function PlainIGPost({ post, className }: PlainIGPostProps) {
       {post.description && (
         <IGCaption
           username={post.username}
+          coauthors={post.coauthors}
           text={post.description}
           translatedText={post.captionTranslation}
           className="px-4 pt-0 pb-0"
