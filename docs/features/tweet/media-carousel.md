@@ -1,6 +1,6 @@
 # 推文多图媒体：>4 张改横向轮播
 
-> 状态：✅ 已完成（2026-11-25）
+> 状态：✅ 已完成（2026-11-25；2026-12-19 修正混排比例：容器定高 + 每页按比例展开宽度）
 > AC：[`verify/acceptance-criteria/AC-tweet.md`](../../../verify/acceptance-criteria/AC-tweet.md)（AC-TWEET-022）
 > 关联：`docs/features/tweet/carousel-card.md`（广告卡轮播，共用同一 primitive）
 
@@ -38,47 +38,47 @@ length > 4 && 'grid-rows-2'
 - `MediaCarousel`：`flex snap-x snap-mandatory overflow-x-auto` 轨道（隐藏滚动条）、
   左右箭头（`hidden sm:flex`，到首/尾淡出）、指示器（`counter` 胶囊 / `dots` 圆点）、
   `sr-only` live region「第 N 张，共 M 张」；
-- `MediaCarouselPage`：单页壳（`relative shrink-0 snap-start`），宽度与比例由调用方给；
+- `MediaCarouselPage`：单页壳（`relative shrink-0 snap-center`），宽度与比例由调用方给；
 - 翻页不用「下标 × 固定步长」：页宽可能不一致（竖向长图更窄），按每页的
   `snap-center` 静止滚动量（页面中心对准轨道中心，夹在可滚动范围内）定位与反查当前页。
 
 `CarouselCard.tsx` 的广告卡轮播改为复用该 primitive（`indicator="dots"`、整页宽），
 删掉自带的轨道与箭头实现；`tweet-media.tsx` 用它渲染 >4 张（`indicator="counter"`）。
 
-### 3.2 比例
+### 3.2 比例：容器定高，各页按自身比例展开宽度
+
+对齐官方实测（`cache/mutil-images.html` 5 张混排 + `cache/col-images.html` 8 张细长条）：
+
+- **容器定高**：`aspect-ratio = 最宽页比例 / 0.8`（最宽一页占容器宽度 80%，
+  剩余 20% 露出下一张），`max-height: min(640px, 80vh)` 兜底；
+  5 张混排（最宽 1.176）→ `aspect-ratio: 1.48`，高度 ≈ 68% 容器宽（官方 68%）；
+- **每页同高**：页 `h-full shrink-0` + `aspect-ratio: 自身比例`（轨道 `h-full`），
+  高度由容器决定，宽度 = 容器高 × 比例；图片 `object-cover` 铺满，比例未夹界时零裁切；
+- 超宽页最多占 80% 宽，竖向长图收窄成完整窄条，不会出现单页横向溢出；
+- 比例夹界只兜病态数据（1:20 以下细条 / 4:1 以上长横幅），夹在 `0.05–4`；
+  官方 1:13 细条（0.077）原样显示。
+
+之前在每页上写 `basis-[60%]` 固定宽度 + `max-width: 比例 × 上限` 的做法会让不同比例的页
+高度参差不齐：容器被最高页撑开，矮页下方大片留白，高页横向被裁；该方案已废弃。
 
 `app/lib/media-aspect.ts`：
 
 - `getMediaAspectRatio(media)`：图片取 `original_info`；视频优先
   `video_info.aspect_ratio`，非法值回退 `original_info`；
-- `clampAspectRatio(ratio, min, max)`：夹界 + 两位小数。
-
-**每页按自己的原比例，高度封顶**：
-
-- 页高上限 `min(640px, 80vh)`；页宽 = `比例 × 最大高度`（`max-width`），
-  也就是竖向长图在高度到顶后**横向收窄成完整窄条**（720×2400 → 0.3 → 192px 宽），
-  既不裁图也不把卡片拉成一根长柱；
-- 超宽图（2400×1000 → 2.4）按基准宽度（85% / 两页）显示，高度自然变矮；
-- 轨道 `items-start`：每页保持自身高度、顶部对齐（flex 默认拉伸会覆盖 `aspect-ratio`）；
-- 比例只做病态数据兜底，夹在 `0.1–4`（1:50 细条、5:1 长横幅仍收住）。
+- `clampAspectRatio(ratio, min, max)`：夹界 + 两位小数；
+- `getCarouselAspectRatio(ratios)`：`最宽比例 / 0.8`（两位小数），容器宽高比。
 
 因为页宽不再统一，「下一页」按子项的 `offsetLeft` 定位，不用「下标 × 固定步长」。
 
 广告卡的 `CarouselCard` 沿用 0.6–1.0 的旧夹法与整页宽（广告素材统一 4:5，无需撑高）。
 
-### 3.3 页面宽度
+### 3.3 官方对照
 
-官方实测（`cache/mutil-images.html`，16 张 1536×2048）：容器 `padding-bottom: 79.84%`、
-每页 `aspect-ratio: 0.75/1`、`snap-center`、`gap-1` —— 换算下来
-**页宽 = min(容器宽 60%, 比例 × 高度上限)**，即中间一张 + 左右各露约 20%。
-
-```
-basis-[60%] snap-center
-max-width: calc(比例 × min(640px, 80vh))
-```
-
-- 常规 4:3 / 4:5 图：页宽 60%，高度 = 宽 / 比例（≤ 上限）；
-- 8 张 0.08 比例的细长图：页宽 = 0.08 × 上限 ≈ 50px，8 张一次全排开（官方同款）；
+- `cache/mutil-images.html`（5 张混排，最宽比例 1.17647）：容器 `padding-bottom: 68%`
+  → 宽高比 1.47 = `1.17647 / 0.8`；每页 `aspect-ratio: 自身比例`、同高、宽度按比例
+  展开（首张 80% 宽，下一张露 20%），`gap-1`；
+- `cache/col-images.html`（8 张 1:12 细长条，最宽比例 0.099）：每页
+  `h-full shrink-0` + `aspect-ratio`，容器高度被 `max-height` 封顶后 8 张窄条同时排开；
 - 轨道 `gap-1`（4px）与官方一致；网格模式保持 `gap-0.5`（2px）。
 
 ### 3.4 截图
@@ -96,9 +96,9 @@ max-width: calc(比例 × min(640px, 80vh))
 
 ## 4. 验证
 
-- `test/acceptance/tweet-media-carousel.spec.ts`（7 例）：20 张轮播 / 4 张网格 /
-  单图竖屏 / 视频混排 / 引用态 / 竖向模式 / 截图同构；
-- `test/unit/media-aspect.spec.ts`（5 例）：比例取值、优先级、夹界与非法值；
+- `test/acceptance/tweet-media-carousel.spec.ts`（8 例）：20 张轮播 / 混排比例容器定高 /
+  4 张网格 / 单图竖屏 / 视频混排 / 引用态 / 竖向模式 / 截图同构；
+- `test/unit/media-aspect.spec.ts`（6 例）：比例取值、优先级、夹界、容器宽高比与非法值；
 - 回归：`test/acceptance/carousel-card-render.spec.ts`（广告卡仍走 `snap-x` + 圆点 + 平铺切换）。
 
 ## 5. 变更文件
@@ -111,8 +111,12 @@ max-width: calc(比例 × min(640px, 80vh))
   test/unit/media-aspect.spec.ts
   docs/features/tweet/media-carousel.md（本文）
 修改:
-  app/lib/react-tweet/twitter-theme/tweet-media.tsx  (>4 轮播、去掉 grid-rows-2、>4 平铺 3 列)
+  app/lib/react-tweet/twitter-theme/tweet-media.tsx  (>4 轮播、容器定高 + 每页按比例展开)
+  app/lib/media-aspect.ts                            (+ getCarouselAspectRatio)
+  app/components/ui/media-carousel.tsx               (MediaCarouselPage 默认 snap-center)
   app/components/tweet/CarouselCard.tsx              (复用 MediaCarousel / clampAspectRatio)
+  app/stories/MediaCarousel.stories.tsx              (混排比例场景改为定高容器)
+  app/stories/tweet.fixtures.ts / TweetNode.stories.tsx（5 张混排 fixture + story）
   verify/acceptance-criteria/AC-tweet.md             (AC-TWEET-022)
   verify/README.md                                   (AC 索引)
 ```

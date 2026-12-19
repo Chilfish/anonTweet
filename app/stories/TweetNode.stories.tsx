@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TweetNode } from '~/components/tweet/TweetNode'
-import { tweetWithCard, tweetWithManyPhotos, tweetWithPhotos, tweetWithQuoted, tweetWithTrendingCard } from './tweet.fixtures'
+import { tweetWithCard, tweetWithManyPhotos, tweetWithMixedRatioPhotos, tweetWithPhotos, tweetWithQuoted, tweetWithTrendingCard } from './tweet.fixtures'
 
 /**
  * TweetNode —— 单条推文节点（头部 + 正文 + 媒体 + 卡片 + 引推）。
@@ -37,6 +37,11 @@ export const MainWithPhotos: Story = {
 /** 20 张媒体：>4 张切横向轮播（露边 + 计数），不再是十几行的长条网格 */
 export const MainWithManyPhotos: Story = {
   render: () => <TweetNode tweet={tweetWithManyPhotos} variant="main" />,
+}
+
+/** 5 张混排比例：容器定高，各页同高、宽度按自身比例展开 */
+export const MainWithMixedRatioPhotos: Story = {
+  render: () => <TweetNode tweet={tweetWithMixedRatioPhotos} variant="main" />,
 }
 
 export const ThreadVariant: Story = {

@@ -535,6 +535,47 @@ export const tweetWithManyPhotos = makeTweet({
   })),
 })
 
+/**
+ * 5 张混排比例（对齐真实推文 2134076253082997185：横版宣传图 + 竖版长图混排）。
+ * 用于检验轮播容器定高后各页同高、宽度按自身比例展开。
+ */
+export const tweetWithMixedRatioPhotos = makeTweet({
+  id: '9000000000000000006',
+  text: '比の違う写真をまとめました https://t.co/mixed',
+  mediaDetails: [
+    {
+      index: 0,
+      media_url_https: 'https://picsum.photos/seed/mixed-ratio-0/1176/1000',
+      original_info: { width: 1176, height: 1000 },
+      type: 'photo',
+    },
+    {
+      index: 1,
+      media_url_https: 'https://picsum.photos/seed/mixed-ratio-1/668/1000',
+      original_info: { width: 668, height: 1000 },
+      type: 'photo',
+    },
+    {
+      index: 2,
+      media_url_https: 'https://picsum.photos/seed/mixed-ratio-2/772/1000',
+      original_info: { width: 772, height: 1000 },
+      type: 'photo',
+    },
+    {
+      index: 3,
+      media_url_https: 'https://picsum.photos/seed/mixed-ratio-3/713/1000',
+      original_info: { width: 713, height: 1000 },
+      type: 'photo',
+    },
+    {
+      index: 4,
+      media_url_https: 'https://picsum.photos/seed/mixed-ratio-4/1176/1000',
+      original_info: { width: 1176, height: 1000 },
+      type: 'photo',
+    },
+  ],
+})
+
 /** AI 视觉描述已完成（describe 模式，双语可见性由 store 决定） */
 export const tweetWithVisionDone = makeTweet({
   id: '9000000000000000002',

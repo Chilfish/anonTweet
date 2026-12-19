@@ -1,7 +1,7 @@
 import type { EnrichedTweet, MediaDetails } from '~/types'
 import { MediaCarousel, MediaCarouselPage } from '~/components/ui/media-carousel'
 import { Skeleton } from '~/components/ui/skeleton'
-import { clampAspectRatio, getMediaAspectRatio } from '~/lib/media-aspect'
+import { clampAspectRatio, getCarouselAspectRatio, getMediaAspectRatio } from '~/lib/media-aspect'
 import { cn } from '~/lib/utils'
 import { getMediaUrl } from '../utils'
 import { TweetMediaVideo } from './tweet-media-video'
@@ -13,13 +13,13 @@ import { TweetMediaVideo } from './tweet-media-video'
 export const MEDIA_GRID_MAX = 4
 
 /**
- * 轮播最大高度：高度封顶后页宽按图片比例收窄，竖向长图变成完整窄条（官方同款形态），
- * 既不被裁也不无限拉高。
+ * 轮播容器最大高度：容器按最宽页比例定高，极端长图时封顶，
+ * 各页同高后按自身比例收窄成完整窄条（官方同款形态），既不被裁也不无限拉高。
  */
 export const CAROUSEL_MAX_HEIGHT = 'min(640px, 80vh)'
 
-/** 比例夹界只兜病态数据（1:10 以下的细条 / 4:1 以上的长横幅），常规构图按原比例 */
-export const CAROUSEL_ASPECT_MIN = 0.1
+/** 比例夹界只兜病态数据（1:20 以下的细条 / 4:1 以上的长横幅），常规构图按原比例 */
+export const CAROUSEL_ASPECT_MIN = 0.05
 export const CAROUSEL_ASPECT_MAX = 4
 
 function getSkeletonStyle(media: MediaDetails, itemCount: number) {
@@ -131,42 +131,51 @@ export function TweetMedia({ tweet, quoted, onMediaClick }: Props) {
       )}
     >
       {isCarousel
-        ? (
-            <MediaCarousel
-              itemCount={length}
-              ariaLabel={`媒体，共 ${length} 张`}
-              showArrows={!quoted}
-              trackClassName="gap-1"
-            >
-              {mediaDetails.map((media, index) => {
-                // 每页按自己的原比例：高度到顶后宽度收窄，竖构图完整显示不被裁
-                const pageAspect = clampAspectRatio(
-                  getMediaAspectRatio(media),
-                  CAROUSEL_ASPECT_MIN,
-                  CAROUSEL_ASPECT_MAX,
-                )
+        ? (() => {
+            // 每页按自身原比例；容器定高后各页同高，宽度 = 容器高 × 比例
+            const pageAspects = mediaDetails.map(media => clampAspectRatio(
+              getMediaAspectRatio(media),
+              CAROUSEL_ASPECT_MIN,
+              CAROUSEL_ASPECT_MAX,
+            ))
+            const containerAspect = getCarouselAspectRatio(pageAspects)
 
-                return (
-                  <MediaCarouselPage
-                    key={media.media_url_https}
-                    className="basis-[60%] snap-center overflow-hidden bg-muted/10"
-                    style={{
-                      aspectRatio: String(pageAspect),
-                      maxWidth: `calc(${pageAspect} * ${CAROUSEL_MAX_HEIGHT})`,
-                    }}
-                  >
-                    <MediaItem
-                      media={media}
-                      itemCount={length}
-                      inline={false}
-                      showSkeleton={false}
-                      onClick={() => onMediaClick?.(index)}
-                    />
-                  </MediaCarouselPage>
-                )
-              })}
-            </MediaCarousel>
-          )
+            return (
+              <div
+                className="w-full"
+                style={{
+                  aspectRatio: String(containerAspect),
+                  maxHeight: CAROUSEL_MAX_HEIGHT,
+                }}
+              >
+                <MediaCarousel
+                  itemCount={length}
+                  ariaLabel={`媒体，共 ${length} 张`}
+                  showArrows={!quoted}
+                  className="h-full"
+                  trackClassName="h-full gap-1"
+                >
+                  {mediaDetails.map((media, index) => (
+                    <MediaCarouselPage
+                      key={media.media_url_https}
+                      className="h-full snap-center overflow-hidden bg-muted/10"
+                      style={{
+                        aspectRatio: String(pageAspects[index]),
+                      }}
+                    >
+                      <MediaItem
+                        media={media}
+                        itemCount={length}
+                        inline={false}
+                        showSkeleton={false}
+                        onClick={() => onMediaClick?.(index)}
+                      />
+                    </MediaCarouselPage>
+                  ))}
+                </MediaCarousel>
+              </div>
+            )
+          })()
         : (
             <div
               className={cn(

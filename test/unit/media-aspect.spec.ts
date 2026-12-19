@@ -1,6 +1,6 @@
 import type { MediaDetails } from '~/types'
 import { describe, expect, it } from 'vitest'
-import { clampAspectRatio, getMediaAspectRatio } from '~/lib/media-aspect'
+import { clampAspectRatio, getCarouselAspectRatio, getMediaAspectRatio } from '~/lib/media-aspect'
 
 function photo(width: number, height: number): MediaDetails {
   return {
@@ -41,6 +41,20 @@ describe('AC-TWEET-022: media aspect helpers', () => {
     expect(clampAspectRatio(3.2, 0.6, 1.91)).toBe(1.91)
     expect(clampAspectRatio(0.1, 0.6, 1.91)).toBe(0.6)
     expect(clampAspectRatio(2 / 3, 0.6, 1.91)).toBe(0.67)
+  })
+
+  it('AC-TWEET-022: carousel container ratio fits the widest page in 80% width', () => {
+    // 最宽页占容器宽 80%：容器宽高比 = 最宽比例 / 0.8
+    expect(getCarouselAspectRatio([0.8, 0.8])).toBe(1)
+    expect(getCarouselAspectRatio([
+      1.17647,
+      0.667969,
+      0.772461,
+      0.713121,
+      1.17647,
+    ])).toBe(1.47)
+    expect(getCarouselAspectRatio([0.3, 2.4])).toBe(3)
+    expect(getCarouselAspectRatio([])).toBe(1)
   })
 
   it('AC-TWEET-022: invalid input falls back to 1', () => {

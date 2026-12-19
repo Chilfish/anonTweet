@@ -17,6 +17,9 @@ const baseTweet = loadFixture<EnrichedTweet>('tweets/with-card-ja.json')
 
 const IMG_TAG_RE = /<img/g
 const PORTRAIT_ASPECT_RE = /aspect-ratio:\s*0?\.8/
+const CONTAINER_ASPECT_ONE_RE = /aspect-ratio:1(?:;|")/
+const CONTAINER_ASPECT_REF_RE = /aspect-ratio:1\.48(?:;|")/
+const CONTAINER_ASPECT_THREE_RE = /aspect-ratio:3(?:;|")/
 
 function photo(index: number): MediaDetails {
   return {
@@ -63,17 +66,47 @@ describe('AC-TWEET-022: >4 张媒体改横向轮播', () => {
     expect(html).toContain('aria-label="媒体，共 20 张"')
     expect(html).toContain('1 / 20')
     expect(html).toContain('第 1 张，共 20 张')
-    // 露边轮播：每页 60% 宽（中间一张 + 左右各露 20%，与官方一致）
-    expect(html).toContain('basis-[60%]')
+    // 容器定高：最宽 0.8 / 0.8 = 1；每页同高按自身比例展开（最宽页占 80%）
+    expect(html).toMatch(CONTAINER_ASPECT_ONE_RE)
+    expect(html).toContain('max-height:min(640px, 80vh)')
+    expect(html).toContain('h-full')
     expect(html).toContain('snap-center')
     expect(html).toContain('gap-1')
     expect(html).toMatch(PORTRAIT_ASPECT_RE)
+    expect(html).not.toContain('basis-[60%]')
     expect(countImages(html)).toBe(20)
     expect(html).not.toContain('grid-cols-2')
     expect(html).not.toContain('grid-rows-2')
   })
 
-  it('AC-TWEET-022: each page keeps its own aspect ratio with a max height', () => {
+  it('AC-TWEET-022: mixed aspect ratios share one container height (5-photo reference)', () => {
+    const ratios: [number, number][] = [
+      [1176, 1000],
+      [668, 1000],
+      [772, 1000],
+      [713, 1000],
+      [1176, 1000],
+    ]
+    const html = renderMedia(tweetWithMedia(
+      ratios.map(([width, height], index): MediaDetails => ({
+        ...photo(index),
+        original_info: { width, height },
+      })),
+    ))
+
+    // 最宽页 1.18 / 0.8 → 容器宽高比 1.48（高度 ≈ 68% 容器宽，与官方一致）
+    expect(html).toMatch(CONTAINER_ASPECT_REF_RE)
+    expect(html).toContain('max-height:min(640px, 80vh)')
+    expect(html).toContain('aspect-ratio:1.18')
+    expect(html).toContain('aspect-ratio:0.67')
+    expect(html).toContain('aspect-ratio:0.77')
+    expect(html).toContain('aspect-ratio:0.71')
+    expect(html).not.toContain('basis-[60%]')
+    expect(html).not.toContain('max-width:calc')
+    expect(countImages(html)).toBe(5)
+  })
+
+  it('AC-TWEET-022: each page keeps its own aspect ratio in the fixed-height container', () => {
     const tall: MediaDetails = {
       type: 'photo',
       index: 1,
@@ -101,16 +134,16 @@ describe('AC-TWEET-022: >4 张媒体改横向轮播', () => {
       photo(4),
     ]))
 
-    // 轨道按页顶部对齐，每页自己撑高
-    expect(html).toContain('items-start')
+    // 最宽页 2.4 / 0.8 → 容器宽高比 3；每页同高，宽度按自身比例展开
+    expect(html).toMatch(CONTAINER_ASPECT_THREE_RE)
+    expect(html).toContain('h-full')
     expect(html).toContain('aspect-ratio:0.8')
     expect(html).toContain('aspect-ratio:0.3')
     expect(html).toContain('aspect-ratio:2.4')
-    // 高度封顶：页宽 = 比例 × 最大高度，竖向长图变成完整窄条
-    expect(html).toContain('max-width:calc(0.3 * min(640px, 80vh))')
-    expect(html).toContain('max-width:calc(2.4 * min(640px, 80vh))')
-    // 病态细条（1:50）仍夹在 0.1
-    expect(html).toContain('aspect-ratio:0.1')
+    expect(html).toContain('max-height:min(640px, 80vh)')
+    expect(html).not.toContain('max-width:calc')
+    // 病态细条（1:50）仍夹在 0.05（官方 1:13 细条不受影响）
+    expect(html).toContain('aspect-ratio:0.05')
   })
 
   it('AC-TWEET-022: no layout switch for screenshots (same carousel in plain route)', () => {

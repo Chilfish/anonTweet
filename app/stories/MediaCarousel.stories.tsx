@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MediaCarousel, MediaCarouselPage } from '~/components/ui/media-carousel'
+import { getCarouselAspectRatio } from '~/lib/media-aspect'
 
 /**
  * MediaCarousel —— 横向 scroll-snap 媒体轮播 primitive。
@@ -41,16 +42,25 @@ function pages(pageClassName: string) {
   ))
 }
 
-/** 露边轮播（推文 >4 张媒体）：每页 60% 宽，中间一张 + 左右各露 20%，右上角计数 */
+/** 露边轮播（推文 >4 张媒体）：容器定高，最宽页占 80% 宽，右上角计数 */
 export const CounterPeek: Story = {
   render: () => (
-    <MediaCarousel
-      itemCount={images.length}
-      ariaLabel={`媒体，共 ${images.length} 张`}
-      trackClassName="gap-1"
+    <div
+      className="w-full"
+      style={{
+        aspectRatio: String(getCarouselAspectRatio([0.8])),
+        maxHeight: 'min(640px, 80vh)',
+      }}
     >
-      {pages('basis-[60%] snap-center bg-muted/10')}
-    </MediaCarousel>
+      <MediaCarousel
+        itemCount={images.length}
+        ariaLabel={`媒体，共 ${images.length} 张`}
+        className="h-full"
+        trackClassName="h-full gap-1"
+      >
+        {pages('h-full bg-muted/10')}
+      </MediaCarousel>
+    </div>
   ),
 }
 
@@ -70,18 +80,27 @@ export const DotsFullPage: Story = {
 /** 无箭头（引用推文等窄容器）：只保留滑动与计数 */
 export const NoArrows: Story = {
   render: () => (
-    <MediaCarousel
-      itemCount={images.length}
-      ariaLabel={`媒体，共 ${images.length} 张`}
-      showArrows={false}
-      trackClassName="gap-1"
+    <div
+      className="w-full"
+      style={{
+        aspectRatio: String(getCarouselAspectRatio([0.8])),
+        maxHeight: 'min(640px, 80vh)',
+      }}
     >
-      {pages('basis-[60%] snap-center bg-muted/10')}
-    </MediaCarousel>
+      <MediaCarousel
+        itemCount={images.length}
+        ariaLabel={`媒体，共 ${images.length} 张`}
+        showArrows={false}
+        className="h-full"
+        trackClassName="h-full gap-1"
+      >
+        {pages('h-full bg-muted/10')}
+      </MediaCarousel>
+    </div>
   ),
 }
 
-/** 混合比例：每页按自身比例撑高（竖构图不被裁，超宽图收窄），轨道顶部对齐 */
+/** 混合比例：容器按最宽页定高，各页同高、宽度按自身比例展开，不裁切 */
 export const MixedRatios: Story = {
   render: () => {
     const mixed = [
@@ -89,31 +108,40 @@ export const MixedRatios: Story = {
       { src: 'https://picsum.photos/seed/mixed-tall/720/2400', ratio: 0.3 },
       { src: 'https://picsum.photos/seed/mixed-wide/2400/1000', ratio: 2.4 },
     ]
+    const containerAspect = getCarouselAspectRatio(mixed.map(item => item.ratio))
 
     return (
-      <MediaCarousel
-        itemCount={mixed.length}
-        ariaLabel={`媒体，共 ${mixed.length} 张`}
-        trackClassName="gap-1"
+      <div
+        className="w-full"
+        style={{
+          aspectRatio: String(containerAspect),
+          maxHeight: 'min(640px, 80vh)',
+        }}
       >
-        {mixed.map((item, index) => (
-          <MediaCarouselPage
-            key={item.src}
-            className="basis-[60%] snap-center bg-muted/10"
-            style={{
-              aspectRatio: String(item.ratio),
-              maxWidth: `calc(${item.ratio} * min(640px, 80vh))`,
-            }}
-          >
-            <img
-              src={item.src}
-              alt={`第 ${index + 1} 张`}
-              loading="lazy"
-              className="absolute inset-0 size-full object-cover"
-            />
-          </MediaCarouselPage>
-        ))}
-      </MediaCarousel>
+        <MediaCarousel
+          itemCount={mixed.length}
+          ariaLabel={`媒体，共 ${mixed.length} 张`}
+          className="h-full"
+          trackClassName="h-full gap-1"
+        >
+          {mixed.map((item, index) => (
+            <MediaCarouselPage
+              key={item.src}
+              className="h-full bg-muted/10"
+              style={{
+                aspectRatio: String(item.ratio),
+              }}
+            >
+              <img
+                src={item.src}
+                alt={`第 ${index + 1} 张`}
+                loading="lazy"
+                className="absolute inset-0 size-full object-cover"
+              />
+            </MediaCarouselPage>
+          ))}
+        </MediaCarousel>
+      </div>
     )
   },
 }

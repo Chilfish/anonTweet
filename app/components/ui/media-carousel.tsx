@@ -21,7 +21,7 @@ interface MediaCarouselProps {
 
 /** 轮播单页：由调用方给出宽度与比例，内容自己铺满（通常是 `absolute inset-0`） */
 export function MediaCarouselPage({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('relative shrink-0 snap-start', className)} {...props} />
+  return <div className={cn('relative shrink-0 snap-center', className)} {...props} />
 }
 
 export function MediaCarousel({
