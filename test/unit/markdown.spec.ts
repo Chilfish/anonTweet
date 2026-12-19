@@ -54,4 +54,24 @@ describe('markdown export', () => {
     expect(originalSection).toContain('hello')
     expect(translationSection).toContain('（补充）你好')
   })
+
+  it('AC-TWEET-023: markdown and copied text expand url entities', () => {
+    const tweet = makeTweet([
+      {
+        type: 'url',
+        index: 0,
+        url: 'https://t.co/short',
+        text: 'ameblo.jp/may-holic/entr…',
+        display_url: 'ameblo.jp/may-holic/entr…',
+        expanded_url: 'https://ameblo.jp/may-holic/entry-12958740234.html',
+        href: 'https://ameblo.jp/may-holic/entry-12958740234.html',
+      },
+    ])
+
+    const markdown = generateMarkdownFromTweets([tweet])
+    expect(markdown).toContain(
+      '[ameblo.jp/may-holic/entry-12958740234.html](https://ameblo.jp/may-holic/entry-12958740234.html)',
+    )
+    expect(generateText(tweet)).toContain('ameblo.jp/may-holic/entry-12958740234.html')
+  })
 })

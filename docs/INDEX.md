@@ -26,7 +26,7 @@ docs/
 ├── INDEX.md                    # 本文档（唯一入口）
 ├── features/                   # 功能文档，按子系统组织
 │   ├── translation/            #   翻译子系统（translation.md · deepseek-ai-sdk.md · prompt-guidelines.md）
-│   ├── tweet/                  #   推文子系统（article.md · space-card.md · trending-card.md · carousel-card.md · media-carousel.md · poll-card.md · search.md · transaction-id.md）
+│   ├── tweet/                  #   推文子系统（article.md · space-card.md · trending-card.md · carousel-card.md · media-carousel.md · link-display.md · poll-card.md · search.md · transaction-id.md）
 │   ├── instagram/              #   Instagram 集成（instagram-integration.md · ig-actions-integration.md）
 │   ├── pwa/                    #   PWA（web-share-target.md · capability-audit.md）
 │   ├── ai-vision/              #   AI 视觉描述（ai-vision.md）
@@ -54,6 +54,7 @@ docs/
 | **新增/修改翻译逻辑**                          | `features/translation/translation.md`                                                          | 数据流、占位符机制、6 级决策链、stream/overlay 分工            |
 | **修改文章型推文（X Article 解析/渲染/翻译）** | `features/tweet/article.md` + `planning/architecture.md`（ADR-009）                            | `content_state` 块文档、阅读页、按块翻译、缓存回填             |
 | **修改推文多图媒体（网格 / >4 张轮播）**       | `features/tweet/media-carousel.md` + `ui-design/INFORMATION-DENSITY.md`                        | 数量分档、露边轮播、比例夹界、截图不换形态                     |
+| **修改推文正文链接展示（URL 实体）**           | `features/tweet/link-display.md`                                                               | expanded_url 展开、query/hash 裁剪策略、防横向溢出             |
 | **修改 AI Provider / DeepSeek 参数**           | `features/translation/deepseek-ai-sdk.md`                                                      | provider 级/模型级/callOptions 参数暴露策略                    |
 | **调整 AI 提示词 / 排查结构化输出失败**        | `features/translation/prompt-guidelines.md`                                                    | 模型升级后的提示词原则、失败形态与检查清单                     |
 | **修改 Instagram 集成**                        | `features/instagram/instagram-integration.md` + `features/instagram/ig-actions-integration.md` | IG 5 阶段管线、操作区、DB 缓存、caption 翻译                   |

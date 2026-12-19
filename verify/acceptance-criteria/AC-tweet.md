@@ -1,6 +1,6 @@
 # Tweet API 验收标准
 
-> 版本：1.8 | 日期：2026-09-27（新增 AC-TWEET-021 推文翻译解析失败重试；1.7 为 AC-TWEET-020 文章翻译解析失败重试/降级）
+> 版本：1.9 | 日期：2026-12-19（新增 AC-TWEET-023 正文链接实体展开显示；1.8 为 AC-TWEET-021 推文翻译解析失败重试）
 > 对应 Postmortem：001 (Tweet Parsing), 005 (Media)
 > 关联 Verifier：`verify/modules/tweet.verifier.ts`
 > 执行命令：`bun verify --module tweet [--ac AC-TWEET-NNN]`
@@ -332,7 +332,27 @@
 
 ---
 
-## 总计：22 条 AC
+## AC-TWEET-023：推文正文链接实体展开显示（离线）
+
+- **输入**：真实 fixture `tweets/with-card-ja.json`（`display_url` 带 `…`、`expanded_url`
+  为完整链接）与构造的 URL entity（`www.`、query、hash、超长路径）
+- **预期输出**：正文链接展示 `expanded_url`（去协议与 `www.`），不再直接用 X 的截断
+  `display_url`；仅在超出长度上限时依次丢弃 `#hash`、`?query`，路径保持完整
+- **验证方法**：`bun run verify/index.ts --ac AC-TWEET-023`
+  （`test/acceptance/tweet-body-url.spec.ts` + `test/unit/display-url.spec.ts`）
+- **前置条件**：无（纯渲染/纯函数，离线）
+- **Pass 条件**：
+  - 真实 fixture 的 `live.nicovideo.jp/watch/lv350707…` 渲染为
+    `live.nicovideo.jp/watch/lv350707142`（`href` 仍为完整 URL）
+  - 去掉协议与 `www.`：`https://www.example.com/a/b` → `example.com/a/b`
+  - 长度 ≤ 50 时保留 `?query` / `#hash`；超长时先丢 `#hash`、仍超长再丢 `?query`；
+    路径本身超长不截断（靠 CSS `wrap-anywhere` 换行，不横向溢出）
+  - 非法 / 非 http(s) URL 回退 `display_url`（再回退实体原文）
+  - 译文模式同样展开 `expanded_url`
+
+---
+
+## 总计：23 条 AC
 
 | AC           | 分类                  | 依赖外部 API | 依赖 AI |
 | ------------ | --------------------- | ------------ | ------- |
@@ -358,5 +378,6 @@
 | AC-TWEET-020 | 行为断言（mock/离线） | 否           | 否      |
 | AC-TWEET-021 | 行为断言（mock/离线） | 否           | 否      |
 | AC-TWEET-022 | 行为断言（渲染/离线） | 否           | 否      |
+| AC-TWEET-023 | 行为断言（渲染/离线） | 否           | 否      |
 
 > 离线 AC 可通过 fixture 直接验证，无需网络；集成 AC 需要 `TWEET_KEYS` 环境变量。

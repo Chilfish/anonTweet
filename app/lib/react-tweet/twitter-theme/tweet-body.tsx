@@ -1,5 +1,6 @@
 import type { EnrichedTweet } from '~/types'
 import { isArticleUrl, isSpaceUrl } from '@chilfish/tweet'
+import { getDisplayUrl } from '~/lib/display-url'
 import { cn } from '~/lib/utils'
 import { TweetLink } from './tweet-link'
 
@@ -35,10 +36,8 @@ export function TweetBody({ tweet, isTranslated, lang, className }: TweetBodyPro
             if (isArticleUrl(item.href))
               return null
             return (
-              <TweetLink key={item.index} href={item.href}>
-                {text.length > 36
-                  ? item.display_url
-                  : text}
+              <TweetLink key={item.index} href={item.href} className="wrap-anywhere">
+                {getDisplayUrl(item.expanded_url || item.href, item.display_url || text)}
               </TweetLink>
             )
 

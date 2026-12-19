@@ -1,5 +1,6 @@
 import type { EnrichedTweet, Entity, MediaDetails, TweetData } from '~/types'
 import { format } from 'date-fns'
+import { getDisplayUrl } from './display-url'
 import { normalizeMediaUrl } from './media-url'
 import { formatDate } from './react-tweet'
 
@@ -13,7 +14,9 @@ export function generateText(tweet: EnrichedTweet): string {
     : (tweet.autoTranslationEntities?.length ? tweet.autoTranslationEntities : entities)
 
   const tweetText = entitiesForTranslation.map((entity) => {
-    if (entity.type === 'hashtag' || entity.type === 'mention' || entity.type === 'url')
+    if (entity.type === 'url')
+      return getDisplayUrl(entity.expanded_url || entity.href, entity.display_url || entity.text)
+    if (entity.type === 'hashtag' || entity.type === 'mention')
       return entity.text
 
     if (entity.type === 'text' || entity.type === 'media_alt') {
@@ -163,7 +166,7 @@ function generateTextFromEntities(entities: Entity[], useTranslation: boolean): 
     // Format based on type
     switch (item.type) {
       case 'url':
-        return `[${item.display_url}](${item.expanded_url || item.url})`
+        return `[${getDisplayUrl(item.expanded_url || item.href, item.display_url || content)}](${item.expanded_url || item.url})`
       case 'hashtag':
         return `[${content}](https://x.com/hashtag/${content})`
       case 'mention':
